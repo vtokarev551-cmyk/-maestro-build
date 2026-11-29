@@ -11,19 +11,15 @@ jobs:
           mkdir -p gamemodes/mist/packet include/lib include/system
 
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
-          find . -name "m_*.inc" -exec mv {} include/lib/ \;
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
-          find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
 
-          cp include/*.inc gamemodes/mist/ 2>/dev/null || true
-          cp include/lib/*.inc gamemodes/mist/ 2>/dev/null || true
-          
+          find . -name "*.inc" -exec cp {} include/ \;
+          find . -name "*.inc" -exec cp {} include/lib/ \;
+          find . -name "*.inc" -exec cp {} gamemodes/mist/ \;
+          find . -name "*.inc" -exec cp {} gamemodes/mist/packet/ \;
+
           cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
           cp include/Pawn.CMD.inc include/pawncmd.inc 2>/dev/null || true
-
-          find . -name "*.inc" -exec cp {} gamemodes/mist/packet/ \;
-          find . -name "*.inc" -exec cp {} gamemodes/mist/ \;
-          find . -name "*.inc" -exec cp {} include/ \;
 
       - name: Download Compiler and Includes
         run: |
