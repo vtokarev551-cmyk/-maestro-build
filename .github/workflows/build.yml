@@ -8,11 +8,11 @@ jobs:
 
       - name: Setup directories and move files
         run: |
-          mkdir -p gamemodes include
+          mkdir -p gamemodes include/lib
           mv ultrav1.pwn gamemodes/ || true
           mv *.inc include/ || true
-          # Если есть папка lib, перемещаем её внутрь include
-          if [ -d "lib" ]; then mv lib include/; fi
+          # Если папка lib загружена, переносим её содержимое в include/lib
+          if [ -d "lib" ]; then cp -r lib/* include/lib/; fi
 
       - name: Download Compiler and Includes
         run: |
