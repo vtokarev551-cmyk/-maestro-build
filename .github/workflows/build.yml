@@ -12,7 +12,7 @@ jobs:
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
           
-          # 2. Скачиваем базовые библиотеки
+          # 2. Скачиваем базовые библиотеки (core, float и т.д.)
           wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
           unzip compiler-src.zip
           cp compiler-master/include/*.inc .
@@ -22,8 +22,8 @@ jobs:
           unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc .
           
-          # 4. Скачиваем mxini с проверенного репозитория
-          wget https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
+          # 4. Скачиваем mxini через curl (он лучше обходит блокировки)
+          curl -L -O https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
@@ -36,4 +36,3 @@ jobs:
         with:
           name: gamemode
           path: ultrav1.amx
-  
