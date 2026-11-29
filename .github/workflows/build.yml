@@ -6,13 +6,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Compiler and Standard Includes
+      - name: Download Compiler and SA-MP Includes
         run: |
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
-          wget https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
-          unzip master.zip
-          cp samp-stdlib-master/*.inc .
+          wget https://files.sa-mp.com/samp037svr_R2-1.tar.gz
+          tar -xzf samp037svr_R2-1.tar.gz
+          cp samp03/pawno/include/*.inc .
 
       - name: Compile
         run: |
