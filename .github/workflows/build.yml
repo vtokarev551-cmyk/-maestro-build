@@ -22,17 +22,18 @@ jobs:
           unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc .
           
-          # 4. Скачиваем недостающую библиотеку mxini
-          wget https://raw.githubusercontent.com/IvanKalinin/SA-MP-Includes/master/mxini.inc
+          # 4. Скачиваем mxini с проверенного репозитория
+          wget https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
-          ./pawnc-3.10.10-linux/bin/pawncc ultrav1.pwn -i.
+          ./pawncc ultrav1.pwn -i.
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: gamemode
           path: ultrav1.amx
+  
