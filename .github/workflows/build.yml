@@ -22,16 +22,18 @@ jobs:
           # 4. ВСЕ оставшиеся .inc файлы в include
           find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
 
-          # 5. МАГИЯ: Копируем .inc файлы в mist и исправляем регистр
+          # 5. МАГИЯ: Копируем .inc файлы в mist
           cp include/*.inc gamemodes/mist/ 2>/dev/null || true
-          cp include/lib/*.inc gamemodes/mist/ 2>/dev/null || true
           
-          # Создаем копии с правильным (маленьким) именем для Linux
+          # Создаем копии с правильным именем для Linux
           cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
           cp include/Pawn.CMD.inc include/pawncmd.inc 2>/dev/null || true
-          
-          # 6. Для файла packet.inc создаем отдельную папку, как просит мод
-          cp include/packet.inc gamemodes/mist/packet/ 2>/dev/null || true
+
+          # 6. Супер-магия для packet.inc: ищем его везде и копируем во все папки, где он может понадобиться
+          find . -name "packet.inc" -exec cp {} gamemodes/ \;
+          find . -name "packet.inc" -exec cp {} gamemodes/mist/ \;
+          find . -name "packet.inc" -exec cp {} gamemodes/mist/packet/ \;
+          find . -name "packet.inc" -exec cp {} include/ \;
 
       - name: Download Compiler and Includes
         run: |
