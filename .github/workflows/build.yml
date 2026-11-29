@@ -12,7 +12,7 @@ jobs:
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
           
-          # 2. Скачиваем базовые библиотеки (core, float и т.д.)
+          # 2. Скачиваем базовые библиотеки
           wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
           unzip compiler-src.zip
           cp compiler-master/include/*.inc .
@@ -22,14 +22,15 @@ jobs:
           unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc .
           
-          # 4. Скачиваем mxini через curl (он лучше обходит блокировки)
+          # 4. Скачиваем mxini
           curl -L -O https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
+          # Указываем правильный путь к компилятору!
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
-          ./pawncc ultrav1.pwn -i.
+          ./pawnc-3.10.10-linux/bin/pawncc ultrav1.pwn -i.
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
