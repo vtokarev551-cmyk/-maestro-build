@@ -13,17 +13,15 @@ jobs:
           # 1. Главный мод
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
           
-          # 2. Файл vehicle_names_map.inc и другие из mist
-          find . -name "vehicle_names_map.inc" -exec mv {} gamemodes/mist/ \;
+          # 2. Файлы зон в include/lib
+          find . -name "m_*.inc" -exec mv {} include/lib/ \;
           
-          # 3. Все остальные .inc в include
-          find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
-          
-          # 4. Зоны в include/lib
-          find include -name "m_*.inc" -exec mv {} include/lib/ \;
-          
-          # 5. Скрипты .pwn в include/system
+          # 3. Скрипты .pwn в include/system
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
+          
+          # 4. ВСЕ ОСТАЛЬНЫЕ файлы (включая vehicle_prices_map.inc и другие из mist)
+          # Ищем всё, что осталось в корне проекта, и перекидываем в mist
+          find . -maxdepth 1 -type f \( -name "*.inc" -o -name "*.pwn" \) ! -name "m_*.inc" ! -name "ultrav1.pwn" -exec mv {} gamemodes/mist/ \;
 
       - name: Download Compiler and Includes
         run: |
