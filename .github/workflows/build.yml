@@ -22,3 +22,4 @@ jobs:
         with:
           name: gamemode
           path: ultrav1.amx
+  
