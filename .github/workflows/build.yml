@@ -8,13 +8,18 @@ jobs:
 
       - name: Download Compiler and Includes
         run: |
+          # 1. Скачиваем сам компилятор (бинарник)
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
-          # Копируем системные файлы (core.inc, float.inc и т.д.) прямо из компилятора
-          cp pawnc-3.10.10-linux/include/*.inc .
-          # Скачиваем стандартные игровые файлы (a_samp.inc и др.) с GitHub
-          wget https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
-          unzip master.zip
+          
+          # 2. Скачиваем базовые библиотеки (core, float, string и т.д.) из исходников компилятора
+          wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
+          unzip compiler-src.zip
+          cp compiler-master/include/*.inc .
+          
+          # 3. Скачиваем стандартные библиотеки SA-MP (a_samp, a_players и т.д.)
+          wget -O samp-stdlib.zip https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
+          unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc .
 
       - name: Compile
