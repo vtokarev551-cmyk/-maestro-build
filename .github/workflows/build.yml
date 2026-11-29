@@ -8,49 +8,36 @@ jobs:
 
       - name: Setup directories and move files
         run: |
-          # Создаем нужные папки
           mkdir -p gamemodes include/lib include/system
           
-          # 1. Главный мод перемещаем в gamemodes
-          mv ultrav1.pwn gamemodes/ || true
+          # Ищем главный мод и переносим в gamemodes
+          find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
           
-          # 2. Все инклюды (.inc) перемещаем в include
-          mv *.inc include/ || true
+          # Все .inc файлы из корня переносим в include
+          find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
           
-          # 3. Файлы зон (m_*.inc) перемещаем в include/lib
-          if ls include/m_*.inc 1> /dev/null 2>&1; then mv include/m_*.inc include/lib/; fi
+          # Файлы зон (m_*.inc) переносим в include/lib
+          find include -name "m_*.inc" -exec mv {} include/lib/ \;
           
-          # 4. Остальные скрипты (.pwn), которые ты загрузил (cp.pwn, job.pwn и т.д.), перемещаем в include/system
-          for file in *.pwn; do
-            if [ "$file" != "ultrav1.pwn" ]; then
-              mv "$file" include/system/ || true
-            fi
-          done
+          # ВСЕ остальные .pwn файлы (где бы они ни лежали) переносим в include/system
+          find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
 
       - name: Download Compiler and Includes
         run: |
-          # Скачиваем компилятор
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
-          
-          # Скачиваем базовые библиотеки
           wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
           unzip compiler-src.zip
           cp compiler-master/include/*.inc include/
-          
-          # Скачиваем стандартные библиотеки SA-MP
           wget -O samp-stdlib.zip https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
           unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc include/
-          
-          # Скачиваем mxini
           curl -L -o include/mxini.inc https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
-          # Компилируем мод, указывая папку include
           ./pawnc-3.10.10-linux/bin/pawncc gamemodes/ultrav1.pwn -iinclude
 
       - name: Upload Artifact
