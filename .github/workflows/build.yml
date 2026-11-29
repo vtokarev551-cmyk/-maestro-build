@@ -6,10 +6,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download Compiler
+      - name: Download Compiler and Standard Includes
         run: |
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
+          wget https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
+          unzip master.zip
+          cp samp-stdlib-master/*.inc .
 
       - name: Compile
         run: |
