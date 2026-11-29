@@ -1,0 +1,20 @@
+name: Compile Pawn
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Compiler
+        run: |
+          wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
+          tar -xzf pawnc-3.10.10-linux.tar.gz
+      - name: Compile
+        run: |
+          chmod +x pawnc-3.10.10-linux/bin/pawncc
+          ./pawnc-3.10.10-linux/bin/pawncc ultrav1.pwn -iinclude -o ultrav1.amx
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamemode
+          path: ultrav1.amx
