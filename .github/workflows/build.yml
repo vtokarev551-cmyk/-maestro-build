@@ -8,19 +8,22 @@ jobs:
 
       - name: Download Compiler and Includes
         run: |
-          # 1. Скачиваем сам компилятор (бинарник)
+          # 1. Скачиваем компилятор
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
           
-          # 2. Скачиваем базовые библиотеки (core, float, string и т.д.) из исходников компилятора
+          # 2. Скачиваем базовые библиотеки
           wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
           unzip compiler-src.zip
           cp compiler-master/include/*.inc .
           
-          # 3. Скачиваем стандартные библиотеки SA-MP (a_samp, a_players и т.д.)
+          # 3. Скачиваем стандартные библиотеки SA-MP
           wget -O samp-stdlib.zip https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
           unzip samp-stdlib.zip
           cp samp-stdlib-master/*.inc .
+          
+          # 4. Скачиваем недостающую библиотеку mxini
+          wget https://raw.githubusercontent.com/IvanKalinin/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
