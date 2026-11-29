@@ -8,14 +8,14 @@ jobs:
 
       - name: Download Compiler
         run: |
-          curl -L -O https://github.com/openmultiplayer/compiler/releases/download/v3.10.11/pawncc-linux-x86_64.zip
-          unzip pawncc-linux-x86_64.zip
+          wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
+          tar -xzf pawnc-3.10.10-linux.tar.gz
 
       - name: Compile
         run: |
-          chmod +x pawncc
-          export LD_LIBRARY_PATH=.
-          ./pawncc ultrav1.pwn -iinclude -o ultrav1.amx
+          chmod +x ./pawnc-3.10.10-linux/bin/pawncc
+          export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
+          ./pawnc-3.10.10-linux/bin/pawncc ultrav1.pwn -iinclude -o ultrav1.amx
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
