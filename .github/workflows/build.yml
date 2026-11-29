@@ -8,12 +8,25 @@ jobs:
 
       - name: Setup directories and move files
         run: |
-          mkdir -p gamemodes include/lib include/system
+          mkdir -p gamemodes/mist include/lib include/system
           
+          # 1. Главный мод
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
+          
+          # 2. Инклюды в include
           find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
+          
+          # 3. Зоны в include/lib
           find include -name "m_*.inc" -exec mv {} include/lib/ \;
+          
+          # 4. Скрипты .pwn в include/system
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
+          
+          # 5. ВСЕ ОСТАЛЬНЫЕ файлы (включая vehicle_names_map.inc) кидаем в gamemodes/mist
+          # Ищем всё, что осталось в корне, и перекидываем в mist
+          find . -maxdepth 1 -type f ! -name "*.yml" ! -name "*.md" -exec mv {} gamemodes/mist/ \;
+          # Если в корне появилась папка mist, переносим её содержимое
+          if [ -d "mist" ]; then mv mist/* gamemodes/mist/; fi
 
       - name: Download Compiler and Includes
         run: |
@@ -31,7 +44,7 @@ jobs:
         run: |
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
-          ./pawnc-3.10.10-linux/bin/pawncc gamemodes/ultrav1.pwn -iinclude
+          ./pawnc-3.10.10-linux/bin/pawncc gamemodes/ultrav1.pwn -iinclude -igamemodes/mist
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
