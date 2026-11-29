@@ -9,19 +9,22 @@ jobs:
       - name: Setup directories and move files
         run: |
           mkdir -p gamemodes/mist include/lib include/system
-          
-          # 1. Главный мод
+
+          # 1. Главный мод в gamemodes
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
-          
+
           # 2. Файлы зон в include/lib
           find . -name "m_*.inc" -exec mv {} include/lib/ \;
-          
-          # 3. Скрипты .pwn в include/system
+
+          # 3. Скрипты .pwn (кроме главного) в include/system
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
-          
-          # 4. ВСЕ ОСТАЛЬНЫЕ файлы (включая vehicle_prices_map.inc и другие из mist)
-          # Ищем всё, что осталось в корне проекта, и перекидываем в mist
-          find . -maxdepth 1 -type f \( -name "*.inc" -o -name "*.pwn" \) ! -name "m_*.inc" ! -name "ultrav1.pwn" -exec mv {} gamemodes/mist/ \;
+
+          # 4. ВСЕ оставшиеся .inc файлы в include
+          find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
+
+          # 5. МАГИЯ: Копируем все .inc файлы еще и в gamemodes/mist/ (на всякий случай)
+          cp include/*.inc gamemodes/mist/ 2>/dev/null || true
+          cp include/lib/*.inc gamemodes/mist/ 2>/dev/null || true
 
       - name: Download Compiler and Includes
         run: |
