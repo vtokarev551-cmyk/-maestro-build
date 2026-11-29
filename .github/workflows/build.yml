@@ -16,6 +16,8 @@ jobs:
           find . -name "*.inc" -exec cp {} include/ \;
           find . -name "*.inc" -exec cp {} include/lib/ \;
           find . -name "*.inc" -exec cp {} gamemodes/mist/ \;
+          
+          # ПРИНУДИТЕЛЬНО копируем ВСЕ .inc файлы в папку packet
           find . -name "*.inc" -exec cp {} gamemodes/mist/packet/ \;
 
           cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
