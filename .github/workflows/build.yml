@@ -8,8 +8,8 @@ jobs:
 
       - name: Download Compiler
         run: |
-          curl -L -o pawncc.zip https://github.com/openmultiplayer/compiler/releases/download/v3.10.11/pawncc-linux-x86_64.zip
-          unzip pawncc.zip
+          curl -L -O https://github.com/openmultiplayer/compiler/releases/download/v3.10.11/pawncc-linux-x86_64.zip
+          unzip pawncc-linux-x86_64.zip
 
       - name: Compile
         run: |
