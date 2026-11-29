@@ -10,10 +10,12 @@ jobs:
         run: |
           mkdir -p gamemodes include/lib
           mv ultrav1.pwn gamemodes/ || true
-          # Переносим все обычные инклюды в include
+          
+          # Сначала переносим ВСЕ инклюды в include
           mv *.inc include/ || true
-          # Переносим файлы из папки lib (те самые m_...) в include/lib
-          if [ -f "m_crzones.inc" ]; then mv m_*.inc include/lib/; fi
+          
+          # Затем ищем файлы m_*.inc внутри include и переносим их в include/lib
+          if ls include/m_*.inc 1> /dev/null 2>&1; then mv include/m_*.inc include/lib/; fi
 
       - name: Download Compiler and Includes
         run: |
