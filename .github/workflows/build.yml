@@ -8,7 +8,7 @@ jobs:
 
       - name: Setup directories and move files
         run: |
-          mkdir -p gamemodes/mist include/lib include/system
+          mkdir -p gamemodes/mist/packet include/lib include/system
 
           # 1. Главный мод в gamemodes
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
@@ -29,6 +29,9 @@ jobs:
           # Создаем копии с правильным (маленьким) именем для Linux
           cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
           cp include/Pawn.CMD.inc include/pawncmd.inc 2>/dev/null || true
+          
+          # 6. Для файла packet.inc создаем отдельную папку, как просит мод
+          cp include/packet.inc gamemodes/mist/packet/ 2>/dev/null || true
 
       - name: Download Compiler and Includes
         run: |
