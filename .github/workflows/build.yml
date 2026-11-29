@@ -10,26 +10,17 @@ jobs:
         run: |
           mkdir -p gamemodes/mist/packet include/lib include/system
 
-          # 1. Главный мод в gamemodes
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
-
-          # 2. Файлы зон в include/lib
           find . -name "m_*.inc" -exec mv {} include/lib/ \;
-
-          # 3. Скрипты .pwn (кроме главного) в include/system
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
-
-          # 4. ВСЕ оставшиеся .inc файлы в include
           find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
 
-          # 5. МАГИЯ: Копируем .inc файлы в mist
           cp include/*.inc gamemodes/mist/ 2>/dev/null || true
+          cp include/lib/*.inc gamemodes/mist/ 2>/dev/null || true
           
-          # Создаем копии с правильным именем для Linux
           cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
           cp include/Pawn.CMD.inc include/pawncmd.inc 2>/dev/null || true
 
-          # 6. Супер-магия для packet.inc: ищем его везде и копируем во все папки, где он может понадобиться
           find . -name "packet.inc" -exec cp {} gamemodes/ \;
           find . -name "packet.inc" -exec cp {} gamemodes/mist/ \;
           find . -name "packet.inc" -exec cp {} gamemodes/mist/packet/ \;
