@@ -10,16 +10,9 @@ jobs:
         run: |
           mkdir -p gamemodes include/lib include/system
           
-          # Ищем главный мод и переносим в gamemodes
           find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
-          
-          # Все .inc файлы из корня переносим в include
           find . -maxdepth 1 -name "*.inc" -exec mv {} include/ \;
-          
-          # Файлы зон (m_*.inc) переносим в include/lib
           find include -name "m_*.inc" -exec mv {} include/lib/ \;
-          
-          # ВСЕ остальные .pwn файлы (где бы они ни лежали) переносим в include/system
           find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
 
       - name: Download Compiler and Includes
