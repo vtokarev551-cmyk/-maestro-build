@@ -6,44 +6,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup directories and move files
+      - name: Extract Mod
         run: |
-          mkdir -p gamemodes/mist/packet include/lib include/system
+          mkdir -p mod_files
+          # Ищем любой zip в корне и распаковываем его
+          for zip in *.zip; do unzip -o "$zip" -d mod_files; done
 
-          # Главный мод и остальные скрипты
-          find . -name "ultrav1.pwn" -exec mv {} gamemodes/ \;
-          find . -name "*.pwn" ! -name "ultrav1.pwn" -exec mv {} include/system/ \;
-
-          # Жесткая магия: копируем ВСЕ .inc файлы во все папки, где мод может их искать
-          find . -name "*.inc" -exec cp {} include/ \;
-          find . -name "*.inc" -exec cp {} include/lib/ \;
-          find . -name "*.inc" -exec cp {} include/system/ \;
-          find . -name "*.inc" -exec cp {} gamemodes/mist/ \;
-          find . -name "*.inc" -exec cp {} gamemodes/mist/packet/ \;
-
-          cp include/Pawn.RakNet.inc include/pawnraknet.inc 2>/dev/null || true
-          cp include/Pawn.CMD.inc include/pawncmd.inc 2>/dev/null || true
-
-      - name: Download Compiler and Includes
+      - name: Download Compiler
         run: |
           wget https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz
           tar -xzf pawnc-3.10.10-linux.tar.gz
-          wget -O compiler-src.zip https://github.com/pawn-lang/compiler/archive/refs/heads/master.zip
-          unzip compiler-src.zip
-          cp compiler-master/include/*.inc include/
-          wget -O samp-stdlib.zip https://github.com/pawn-lang/samp-stdlib/archive/refs/heads/master.zip
-          unzip samp-stdlib.zip
-          cp samp-stdlib-master/*.inc include/
-          curl -L -o include/mxini.inc https://raw.githubusercontent.com/Agneese-Saini/SA-MP-Includes/master/mxini.inc
 
       - name: Compile
         run: |
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
-          ./pawnc-3.10.10-linux/bin/pawncc gamemodes/ultrav1.pwn -iinclude -igamemodes/mist -igamemodes/mist/packet -iinclude/system
+          
+          # Робот сам находит, где лежит ultrav1.pwn и папка include
+          GAMEMODE_DIR=$(find mod_files -name "ultrav1.pwn" -exec dirname {} \; | head -n 1)
+          INCLUDE_DIR=$(find mod_files -type d -name "include" | head -n 1)
+          
+          echo "Компилируем файл: $GAMEMODE_DIR/ultrav1.pwn"
+          echo "Используем инклюды: $INCLUDE_DIR"
+          
+          # Компилируем с правильными путями
+          ./pawnc-3.10.10-linux/bin/pawncc "$GAMEMODE_DIR/ultrav1.pwn" -i"$INCLUDE_DIR" -o"$GAMEMODE_DIR/ultrav1.amx"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: gamemode
-          path: gamemodes/ultrav1.amx
+          path: "**/ultrav1.amx"
