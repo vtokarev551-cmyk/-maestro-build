@@ -9,8 +9,29 @@ jobs:
       - name: Extract Mod
         run: |
           mkdir -p mod_files
-          # Ищем любой zip в корне и распаковываем его
+          # Распаковываем любой zip, который лежит в корне
           for zip in *.zip; do unzip -o "$zip" -d mod_files; done
+
+      - name: Setup Include Paths
+        run: |
+          # Ищем главную папку с инклюдами
+          INCLUDE_SRC=$(find mod_files -type d -name "include" | grep -m 1 "pawno/include" || find mod_files -type d -name "include" | head -n 1)
+          echo "Используем инклюды: $INCLUDE_SRC"
+
+          # Ищем все файлы .pwn и копируем инклюды в папки, откуда они их ждут
+          for pwn_file in $(find mod_files -name "*.pwn"); do
+            DIR=$(dirname "$pwn_file")
+            TARGET_INC="$DIR/../include"
+            if [ ! -d "$TARGET_INC" ]; then
+              mkdir -p "$TARGET_INC"
+              cp -r "$INCLUDE_SRC"/* "$TARGET_INC/" 2>/dev/null || true
+            fi
+            TARGET_INC2="$DIR/../../include"
+            if [ ! -d "$TARGET_INC2" ]; then
+              mkdir -p "$TARGET_INC2"
+              cp -r "$INCLUDE_SRC"/* "$TARGET_INC2/" 2>/dev/null || true
+            fi
+          done
 
       - name: Download Compiler
         run: |
@@ -22,15 +43,16 @@ jobs:
           chmod +x ./pawnc-3.10.10-linux/bin/pawncc
           export LD_LIBRARY_PATH=$PWD/pawnc-3.10.10-linux/lib
           
-          # Робот сам находит, где лежит ultrav1.pwn и папка include
           GAMEMODE_DIR=$(find mod_files -name "ultrav1.pwn" -exec dirname {} \; | head -n 1)
-          INCLUDE_DIR=$(find mod_files -type d -name "include" | head -n 1)
-          
           echo "Компилируем файл: $GAMEMODE_DIR/ultrav1.pwn"
-          echo "Используем инклюды: $INCLUDE_DIR"
           
-          # Компилируем с правильными путями
-          ./pawnc-3.10.10-linux/bin/pawncc "$GAMEMODE_DIR/ultrav1.pwn" -i"$INCLUDE_DIR" -o"$GAMEMODE_DIR/ultrav1.amx"
+          # Собираем ВСЕ пути к инклюдам, которые только есть в проекте, и передаем компилятору
+          INC_FLAGS=""
+          for inc in $(find mod_files -type d -name "include"); do
+             INC_FLAGS="$INC_FLAGS -i$inc"
+          done
+          
+          ./pawnc-3.10.10-linux/bin/pawncc "$GAMEMODE_DIR/ultrav1.pwn" $INC_FLAGS -o"$GAMEMODE_DIR/ultrav1.amx"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
